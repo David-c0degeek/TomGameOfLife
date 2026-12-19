@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tom's Game of Life</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="scenes.js"></script>
+  <script defer src="illustrations.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="logo">✳</span><div>Tom's <strong>Game of Life</strong><small>Created from Tom's original idea</small></div></div>
+    <div class="header-actions"><button id="musicButton" class="secondary">♪ Music on</button><button id="journalButton" class="secondary">▤ Field guide</button><button id="newWorld" class="secondary" hidden>↻ New world</button></div>
+  </header>
+  <main>
+    <section id="builder">
+      <div class="intro"><span class="eyebrow">YOUR UNIVERSE</span><h1>Every life begins<br>with a <em>world.</em></h1><p>Build a solar system where life could survive. Change the conditions and see what happens.</p></div>
+      <div class="builder-grid">
+        <section class="panel space-panel">
+          <div class="panel-top"><span>LIVE SOLAR SYSTEM · DRAG TO LOOK AROUND, SCROLL TO ZOOM</span><span class="live"><i></i> SIMULATION</span></div>
+          <canvas id="space" width="900" height="500" aria-label="Your star and planet orbit"></canvas>
+          <div class="world-status"><div><small>SURFACE CONDITIONS</small><strong id="habitable"></strong></div><div><small>STELLAR LIFETIME</small><strong id="lifetime"></strong></div><div><small>ORBITAL DISTANCE</small><strong id="orbitLabel"></strong></div></div>
+        </section>
+        <section class="panel controls">
+          <h2>Design your world</h2>
+          <label for="planetName">Planet name</label><input id="planetName" maxlength="24" value="Tomaria">
+          <label>Your star</label>
+          <div class="picker" id="starOptions">
+            <button data-star="red"><span class="star red"></span>Red dwarf</button>
+            <button data-star="sun" class="selected"><span class="star sun"></span>Sun-like</button>
+            <button data-star="blue"><span class="star blue"></span>Blue giant</button>
+            <button data-star="none"><span class="star none"></span>No star</button>
+          </div>
+          <label for="orbit">Distance from star <output id="orbitValue"></output></label><input id="orbit" type="range" min="0.05" max="12" value="1" step="0.05">
+          <label for="water">Surface water <output id="waterValue"></output></label><input id="water" type="range" min="0" max="100" value="70">
+          <label for="atmosphere">Atmosphere <output id="airValue"></output></label><input id="atmosphere" type="range" min="0" max="200" value="100">
+          <label>Challenge</label>
+          <div class="picker" id="levelOptions">
+            <button data-level="explorer">Explorer<small>gentle, age 4+</small></button>
+            <button data-level="survivor" class="selected">Survivor<small>balanced</small></button>
+            <button data-level="expert">Expert<small>tough</small></button>
+          </div>
+          <div id="worldAdvice" class="notice" role="status"></div>
+          <button id="begin" class="primary">Begin the story of life →</button>
+        </section>
+      </div>
+      <aside id="builderFact"></aside>
+    </section>
+    <section id="life" hidden>
+      <div class="life-heading"><div><span class="eyebrow" id="worldTitle"></span><h1 id="eraTitle"></h1></div><div class="time"><small>TIME ELAPSED</small><strong id="age"></strong></div></div>
+      <div class="game-grid">
+        <section class="panel habitat-panel">
+          <div class="panel-top"><span id="habitatTitle">PRIMORDIAL OCEAN</span><button class="secondary" id="pause">Ⅱ Pause</button></div>
+          <div class="habitat"><canvas id="ocean" width="900" height="570" tabindex="0" aria-label="Move your organism with arrow keys, WASD, or tap the habitat"></canvas>
+            <div class="fx" id="fxTint"></div><div class="fx" id="fxVignette"></div>
+            <div class="canvas-badge" id="gameHint">Move with WASD, arrows or click • Collect glowing nutrients</div>
+            <div class="overlay" id="outcome" hidden><div><div class="outcome-art" id="outcomeArt"></div><h2 id="outcomeTitle"></h2><p id="outcomeText"></p><button class="primary" id="retry">Try this era again</button></div></div>
+          </div>
+          <div class="game-footer"><span><i class="dot food"></i> Food</span><span><i class="dot prey"></i> Prey</span><span><i class="dot player" id="playerDot"></i> Your creature</span><span><i class="dot danger"></i> Predators</span><span id="foodCount"></span></div>
+        </section>
+        <aside class="side">
+          <section class="panel creature-panel" id="lineagePanel"><span class="eyebrow">YOUR LINEAGE</span><h2 id="creatureName"></h2><p id="creatureDesc"></p>
+            <div class="meter-label">Energy <strong id="energyText"></strong></div><div class="meter"><div id="energyBar"></div></div>
+            <div class="meter-label">Offspring <strong id="generationText"></strong></div><div class="meter"><div id="generationBar"></div></div>
+            <div class="stats"><div><small>GENERATION</small><strong id="generation"></strong></div><div><small>OXYGEN</small><strong id="oxygen"></strong></div><div><small>DIET</small><strong id="dietStat"></strong></div></div>
+            <button class="primary" id="reproduce">Reproduce · 60 energy</button>
+            <button class="secondary wide" id="useFire" hidden>Use fire · Space</button>
+            <div id="evolutionChoices" hidden><h3>Choose a descendant</h3><p>Which inherited variation will your lineage follow?</p><div id="variants"></div></div>
+            <p class="notice" id="lifeAdvice" role="status"></p>
+          </section>
+          <section class="panel era-panel"><h3>Evolution journal</h3><ol id="timeline"></ol></section>
+        </aside>
+      </div>
+      <aside id="lifeFact"></aside>
+    </section>
+  </main>
+  <dialog id="journal"><div class="dialog-heading"><h2>Tom's field guide</h2><button class="secondary" id="closeJournal" aria-label="Close field guide">✕</button></div><p>Discover how the universe, life and evolution work.</p><div id="guideEntries"></div></dialog>
+  <template id="factTemplate"><button class="fact-art" aria-label="Learn more"></button><div><span class="eyebrow">TOM'S SCIENCE CORNER</span><strong></strong><p></p><button class="secondary">Learn more ▸</button></div></template>
+  <dialog id="learn">
+    <div class="dialog-heading"><h2 id="learnTitle"></h2><button class="secondary" id="closeLearn" aria-label="Close">✕</button></div>
+    <div id="learnArt"></div>
+    <p id="learnText"></p>
+    <p class="did-you-know"><strong>Did you know?</strong> <span id="learnMore"></span></p>
+    <div class="clock" id="learnClock">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="face"/><circle cx="50" cy="50" r="40" class="ticks"/><text x="50" y="22">0</text><text x="81" y="53">6</text><text x="50" y="85">12</text><text x="19" y="53">18</text><line id="clockHand" x1="50" y1="50" x2="50" y2="16"/><circle cx="50" cy="50" r="4" class="pin"/></svg>
+      <p id="clockText"></p>
+    </div>
+    <a id="learnLink" target="_blank" rel="noopener">Read the science ↗</a>
+  </dialog>
+  <dialog id="designer">
+    <form method="dialog" id="designerForm">
+      <h2>Create your creature</h2>
+      <p>Life has begun on your planet! Give it a name and decide how it lives. Its body will change as it evolves.</p>
+      <label for="creatureNameInput">Name</label><input id="creatureNameInput" maxlength="20" value="Blip">
+      <label>Colour</label><div class="swatches" id="colourOptions"></div>
+      <label>What does it eat?</label>
+      <div class="picker" id="dietOptions">
+        <button type="button" data-diet="plant">Herbivore<small>eats plants</small></button>
+        <button type="button" data-diet="both">Omnivore<small>eats both</small></button>
+        <button type="button" data-diet="meat">Carnivore<small>eats animals</small></button>
+      </div>
+      <p class="notice good" id="dietInfo"></p>
+      <button class="primary">Start evolving →</button>
+    </form>
+  </dialog>
+  <footer>Designed for Tom · A science-inspired adventure through deep time</footer>
+</body>
+</html>

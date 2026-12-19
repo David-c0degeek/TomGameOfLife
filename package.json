@@ -1,0 +1,13 @@
+{
+  "name": "tom-game-of-life",
+  "private": true,
+  "description": "Tom's Game of Life: an evolution game that runs by opening index.html.",
+  "scripts": {
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
+  }
+}
